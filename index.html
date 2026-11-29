@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>FITTRACK | Simple Workout Planner</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <!-- Login screen -->
+        <section id="login-screen">
+            <article class="card login-card">
+                <p class="label-tag">WELCOME TO</p>
+                <h2>FITTRACK</h2>
+                <p class="muted">Enter your name and password (min 4 chars) or click Demo Login.</p>
+                <label for="login-user">Your Name</label>
+                <input id="login-user" placeholder="e.g. Hariom">
+                <label for="login-pass">Password</label>
+                <input type="password" id="login-pass" placeholder="Enter password">
+                <p id="login-msg" class="error"></p>
+                <button class="btn" onclick="handleLogin()">Login</button> <button class="btn btn-light" onclick="demoLogin()">Demo Login</button>
+            </article>
+        </section>
+        <div id="app-screen" class="hidden">
+            <header>
+                <h1>FITTRACK</h1>
+                <nav>
+                    <button id="nav-today" class="active" onclick="switchTab('today-tab',this)">1. Today &amp; Progress</button>
+                    <button id="nav-plan" onclick="switchTab('plan-tab',this)">2. Weekly Plan &amp; Library</button>
+                    <button id="nav-learn" onclick="switchTab('learn-tab',this)">3. Log &amp; Learn</button>
+                    <button onclick="logout()">Logout</button>
+                </nav>
+            </header>
+            <main>
+                <!-- Today and progress dashboard -->
+                <section id="today-tab" class="tab-page">
+                    <p class="label-tag">DASHBOARD</p>
+                    <h2>Welcome, <span id="user-name">Raman</span></h2>
+                    <div class="stats-grid">
+                        <div class="card stat-card">
+                            <p class="label-tag">PLANNED TODAY</p>
+                            <p id="stat-planned" class="stat-num">0</p>
+                        </div>
+                        <div class="card stat-card">
+                            <p class="label-tag">COMPLETED TODAY</p>
+                            <p id="stat-done" class="stat-num">0</p>
+                        </div>
+                        <div class="card stat-card">
+                            <p class="label-tag">TODAY'S PROGRESS</p>
+                            <p class="stat-num"><span id="stat-today-pct">0</span>%</p>
+                        </div>
+                        <div class="card stat-card">
+                            <p class="label-tag">WEEKLY PROGRESS</p>
+                            <p class="stat-num"><span id="stat-week-pct">0</span>%</p>
+                        </div>
+                    </div>
+                    <div class="two-col">
+                        <article class="card">
+                            <p class="label-tag">MONDAY'S WORKOUT</p>
+                            <h3>Today's Exercises</h3>
+                            <p class="muted">Click <strong>Mark Done</strong> to complete an exercise and save it to your log.</p>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Exercise</th>
+                                        <th>Sets × Reps</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="today-tbody">
+                                </tbody>
+                            </table>
+                        </article>
+                        <article class="card">
+                            <p class="label-tag">REST GUIDE</p>
+                            <h3>Recommended Rest</h3>
+                            <label for="rest-goal">Select Training Goal</label>
+                            <select id="rest-goal" onchange="showRestAdvice()">
+                                <option value="strength">Strength (Heavy Weight)</option>
+                                <option value="muscle" selected>Muscle Growth (8–12 Reps)</option>
+                                <option value="endurance">Endurance (15+ Reps)</option>
+                            </select>
+                            <p id="rest-advice">Rest 60 to 90 seconds between sets.</p>
+                        </article>
+                    </div>
+                </section>
+                <!-- Weekly plan and exercise library -->
+                <section id="plan-tab" class="tab-page hidden">
+                    <div class="two-col">
+                        <article class="card">
+                            <p class="label-tag">WEEKLY SCHEDULE</p>
+                            <h3>All Planned Exercises</h3>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Day</th>
+                                        <th>Exercise</th>
+                                        <th>Sets × Reps</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="plan-tbody">
+                                </tbody>
+                            </table>
+                        </article>
+                        <article class="card">
+                            <p class="label-tag">CUSTOM ENTRY</p>
+                            <h3>Add Exercise to Plan</h3>
+                            <label for="plan-day">Day</label>
+                            <select id="plan-day">
+                                <option>Monday</option>
+                                <option>Tuesday</option>
+                                <option>Wednesday</option>
+                                <option>Thursday</option>
+                                <option>Friday</option>
+                                <option>Saturday</option>
+                            </select>
+                            <label for="plan-ex">Exercise Name</label>
+                            <input id="plan-ex" placeholder="e.g. Bench Press">
+                            <label for="plan-sets">Sets × Reps</label>
+                            <input id="plan-sets" placeholder="e.g. 3 x 10">
+                            <p id="plan-msg" class="error"></p>
+                            <button class="btn" onclick="addCustomPlan()">Add to Plan</button>
+                        </article>
+                    </div>
+                    <article class="card">
+                        <p class="label-tag">QUICK ADD LIBRARY</p>
+                        <h3>Exercise Ideas by Split</h3>
+                        <label for="split-filter">Filter by Split</label>
+                        <select id="split-filter" onchange="renderLibrary()">
+                            <option value="all">All Splits</option>
+                            <option value="push">Push Day</option>
+                            <option value="pull">Pull Day</option>
+                            <option value="legs">Leg Day</option>
+                        </select>
+                        <div id="library-grid" class="lib-grid">
+                        </div>
+                    </article>
+                </section>
+                <!-- Workout log and learning tools -->
+                <section id="learn-tab" class="tab-page hidden">
+                    <div class="equal-col">
+                        <article class="card">
+                            <p class="label-tag">PERSONALIZED RECOMMENDATION</p>
+                            <h3>Workout Split Recommender</h3>
+                            <p class="muted">Choose your goal and level to get a recommended routine.</p>
+                            <label for="rec-goal">Your Fitness Goal</label>
+                            <select id="rec-goal">
+                                <option value="muscle">Build Muscle (Hypertrophy)</option>
+                                <option value="fatloss">Fat Loss &amp; Stamina</option>
+                                <option value="strength">Gain Strength</option>
+                            </select>
+                            <label for="rec-level">Experience Level</label>
+                            <select id="rec-level">
+                                <option value="beginner">Beginner (0–6 Months)</option>
+                                <option value="intermediate">Intermediate (6+ Months)</option>
+                            </select>
+                            <button class="btn" onclick="getRecommendation()">Get Recommendation</button>
+                            <div id="rec-output" class="result-box">
+                                <h4 id="rec-title">Recommended: 3-Day Full Body Split</h4>
+                                <p id="rec-desc" class="muted">Train Monday, Wednesday, and Friday with 3 sets of 10–12 reps per exercise.</p>
+                                <button class="btn btn-green" onclick="applyRecommendedPlan()">Load This Routine Into Planner</button>
+                                <p id="rec-applied-msg" class="success"></p>
+                            </div>
+                        </article>
+                        <article class="card">
+                            <p class="label-tag">DAILY FITNESS CALCULATOR</p>
+                            <h3>Daily Protein &amp; Water Guide</h3>
+                            <p class="muted">Enter your body weight to get basic daily recovery targets.</p>
+                            <label for="body-weight">Your Body Weight (kg)</label>
+                            <input type="number" id="body-weight" value="65" min="30" max="200">
+                            <label for="activity-goal">Training Goal</label>
+                            <select id="activity-goal">
+                                <option value="maintain">General Fitness</option>
+                                <option value="muscle">Muscle Building</option>
+                            </select>
+                            <button class="btn" onclick="calculateNutrition()">Calculate Targets</button>
+                            <div class="result-box">
+                                <p><strong>Daily Protein Target:</strong> <span id="protein-result">104 g / day</span></p>
+                                <p><strong>Daily Water Intake:</strong> <span id="water-result">2.3 Liters / day</span></p>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="two-col">
+                        <article class="card">
+                            <p class="label-tag">HISTORY</p>
+                            <h3>Completed Workouts</h3>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Exercise</th>
+                                        <th>Sets × Reps</th>
+                                        <th>Weight</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="log-tbody">
+                                </tbody>
+                            </table>
+                        </article>
+                        <article class="card">
+                            <p class="label-tag">MANUAL ENTRY</p>
+                            <h3>Log a Workout</h3>
+                            <label for="log-ex">Exercise Name</label>
+                            <input id="log-ex" placeholder="e.g. Squats">
+                            <label for="log-sets">Sets × Reps</label>
+                            <input id="log-sets" value="3 x 10">
+                            <label for="log-wt">Weight (kg)</label>
+                            <input type="number" id="log-wt" value="20">
+                            <p id="log-msg" class="error"></p>
+                            <button class="btn" onclick="addManualLog()">Save to Log</button>
+                        </article>
+                    </div>
+                    <article class="card">
+                        <p class="label-tag">BEGINNER LEARNING GUIDE</p>
+                        <h3>Core Gym Principles &amp; Common Mistakes</h3>
+                        <div class="lib-grid guide-grid">
+                            <div class="card">
+                                <h4>1. Progressive Overload</h4>
+                                <p class="muted">Gradually increase weight or reps every 1–2 weeks so muscles keep adapting.</p>
+                            </div>
+                            <div class="card">
+                                <h4>2. Form Before Weight</h4>
+                                <p class="muted">Use controlled movements and full range of motion before adding heavier plates.</p>
+                            </div>
+                            <div class="card">
+                                <h4>3. Rest &amp; Sleep</h4>
+                                <p class="muted">Rest 60–120 seconds between sets and aim for 7–8 hours of sleep for recovery.</p>
+                            </div>
+                            <div class="card">
+                                <h4>4. Warm-Up First</h4>
+                                <p class="muted">Do 5 minutes of light cardio and dynamic stretches before your first heavy set.</p>
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Common Beginner Mistake</th>
+                                    <th>Recommended Habit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Skipping warm-up and lifting heavy right away</td>
+                                    <td>Do 5 minutes of light cardio and 1 warm-up set first</td>
+                                </tr>
+                                <tr>
+                                    <td>Training the same muscle every single day</td>
+                                    <td>Give each muscle group at least 48 hours to recover</td>
+                                </tr>
+                                <tr>
+                                    <td>Using momentum or swinging weights</td>
+                                    <td>Lower the weight slowly (2–3 seconds) with full control</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </article>
+                </section>
+            </main>
+            <footer>
+                FITTRACK · CSE326 Simple Weekly Workout Planner
+            </footer>
+        </div>
+        <script src="script.js"></script>
+    </body>
+</html>
